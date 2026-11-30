@@ -1,0 +1,39 @@
+{{- if .Values.ingress.enabled }}
+---
+# Frontend Ingress - AWS ALB
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ .Values.frontend.name }}-ingress
+  labels:
+    app: {{ .Values.frontend.name }}
+  annotations:
+    alb.ingress.kubernetes.io/scheme: {{ .Values.ingress.alb.scheme }}
+    alb.ingress.kubernetes.io/target-type: {{ .Values.ingress.alb.targetType }}
+    alb.ingress.kubernetes.io/certificate-arn: {{ .Values.ingress.alb.certificateArn }}
+    alb.ingress.kubernetes.io/group.name: {{ .Values.ingress.alb.groupName }}
+    alb.ingress.kubernetes.io/group.order: {{ .Values.ingress.alb.groupOrder | quote }}
+    {{- if and .Values.blueGreen .Values.blueGreen.enabled }}
+    alb.ingress.kubernetes.io/actions.{{ .Values.frontend.name }}-router: |
+      {"type":"forward","forwardConfig":{"targetGroups":[{"serviceName":"{{ .Values.frontend.name }}-blue","servicePort":{{ .Values.frontend.service.port }},"weight":{{ if eq .Values.blueGreen.activeSlot "blue" }}100{{ else }}0{{ end }}},{"serviceName":"{{ .Values.frontend.name }}-green","servicePort":{{ .Values.frontend.service.port }},"weight":{{ if eq .Values.blueGreen.activeSlot "green" }}100{{ else }}0{{ end }}}]}}
+    {{- end }}
+spec:
+  ingressClassName: alb
+  rules:
+  - host: {{ .Values.ingress.host }}
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            {{- if and .Values.blueGreen .Values.blueGreen.enabled }}
+            name: {{ .Values.frontend.name }}-router
+            port:
+              name: use-annotation
+            {{- else }}
+            name: {{ .Values.frontend.name }}
+            port:
+              number: {{ .Values.frontend.service.port }}
+            {{- end }}
+{{- end }}
