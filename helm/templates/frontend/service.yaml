@@ -1,0 +1,35 @@
+{{- if and .Values.blueGreen .Values.blueGreen.enabled }}
+{{- range $slot := list "blue" "green" }}
+---
+# Frontend Service ({{ $slot }})
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $.Values.frontend.name }}-{{ $slot }}
+  labels:
+    app: {{ $.Values.frontend.name }}
+    slot: {{ $slot }}
+spec:
+  selector:
+    app: {{ $.Values.frontend.name }}
+    slot: {{ $slot }}
+  ports:
+  - port: {{ $.Values.frontend.service.port }}
+    targetPort: {{ $.Values.frontend.service.targetPort }}
+{{- end }}
+{{- else }}
+---
+# Frontend Service
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.frontend.name }}
+  labels:
+    app: {{ .Values.frontend.name }}
+spec:
+  selector:
+    app: {{ .Values.frontend.name }}
+  ports:
+  - port: {{ .Values.frontend.service.port }}
+    targetPort: {{ .Values.frontend.service.targetPort }}
+{{- end }}
