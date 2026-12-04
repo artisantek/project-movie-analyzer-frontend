@@ -1,0 +1,19 @@
+frontend:
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+ingress:
+  host: movie.sskdevops.in
+blueGreen:
+  enabled: true
+  activeSlot: blue
+  slots:
+    blue:
+      imageRepository: ""
+      imageTag: ""
+      replicas: 2
+    green:
+      imageRepository: ""
+      imageTag: ""
+      replicas: 0
