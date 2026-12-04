@@ -26,7 +26,7 @@ function HeaderBanner() {
         
         <div className="banner-text">
           <h1 className="banner-title">
-            <span className="title-main">Movie Review</span>
+            <span className="title-main">Movie Review v2</span>
             <span className="title-sub">Platform</span>
           </h1>
           <p className="banner-subtitle">
@@ -214,5 +214,4 @@ function HeaderBanner() {
     </div>
   );
 }
-
 export default HeaderBanner; 
